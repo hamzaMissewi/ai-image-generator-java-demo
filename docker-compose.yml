@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - SPRING_AI_OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - SPRING_AI_GOOGLE_GENAI_API_KEY=${GOOGLE_API_KEY:-}
+      - SPRING_AI_MISTRALAI_API_KEY=${MISTRAL_API_KEY:-}
+    volumes:
+      - ./logs:/app/logs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Optional: MySQL Database
+  mysql:
+    image: mysql:8.0
+    ports:
+      - "3306:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=rootpassword
+      - MYSQL_DATABASE=chatbot_db
+      - MYSQL_USER=chatbot
+      - MYSQL_PASSWORD=chatbot123
+    volumes:
+      - mysql_data:/var/lib/mysql
+    restart: unless-stopped
+    profiles:
+      - mysql
+
+volumes:
+  mysql_data:
